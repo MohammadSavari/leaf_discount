@@ -7,7 +7,7 @@ import { readFilters } from '@/lib/filters';
 import { text } from '@/lib/text';
 
 export default async function WatchlistPage({ searchParams }: PageProps<'/'>) {
-  const [{ items, skipped }, params] = await Promise.all([loadWatchlist(), searchParams]);
+  const [{ items, skipped, pictures }, params] = await Promise.all([loadWatchlist(), searchParams]);
   const filters = readFilters(params);
   const shown = deals.findDeals(items, filters);
   const alerts = items.filter(w => deals.watchAlert(w)).length;
@@ -21,6 +21,7 @@ export default async function WatchlistPage({ searchParams }: PageProps<'/'>) {
         <section className="card message">
           <h2>{text.emptyTitle}</h2>
           <p>{text.empty}</p>
+          <Link className="button primary" href="/settings">{text.connectExtension}</Link>
         </section>
       ) : (
         <>
@@ -37,7 +38,7 @@ export default async function WatchlistPage({ searchParams }: PageProps<'/'>) {
             </section>
           ) : (
             <ul className="watches">
-              {shown.map(w => <li key={w.id}><WatchCard watch={w} /></li>)}
+              {shown.map(w => <li key={w.id}><WatchCard watch={w} picture={pictures.get(w.id)} /></li>)}
             </ul>
           )}
         </>

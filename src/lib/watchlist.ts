@@ -1,4 +1,5 @@
 import * as deals from './deals.ts';
+import { isPrice, isProductId, isRecord, isTime } from './sync-data.ts';
 
 export interface PricePoint {
   t: number;
@@ -30,13 +31,7 @@ export interface Watchlist {
 const MAX_ITEMS = 5000;
 const MAX_HISTORY = 100;
 const MAX_TEXT = 300;
-const MAX_PRICE = 1_000_000;
-const MAX_TIME = 8.64e15; // the latest moment a JavaScript date can hold
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
-const isPrice = (v: unknown): v is number => typeof v === 'number' && v > 0 && v <= MAX_PRICE;
-const isTime = (v: unknown): v is number => typeof v === 'number' && v > 0 && v <= MAX_TIME;
 const isType = (v: unknown): v is deals.DealType => v === 'regular' || v === 'sale' || v === 'special';
 const text = (v: unknown) => (typeof v === 'string' ? deals.clean(v).slice(0, MAX_TEXT) : '');
 
@@ -49,7 +44,7 @@ function productLink(value: unknown, id: string, origin: string): string {
 function readWatch(v: unknown, origin: string): Watch | null {
   if (!isRecord(v)) return null;
   const { id, sale, addedSale, lowest, addedAt, seenAt } = v;
-  if (typeof id !== 'string' || !/^\d{1,20}-\d{1,20}$/.test(id)) return null;
+  if (!isProductId(id)) return null;
   // A price or date we cannot read means the entry is unknown. Never guess it.
   if (!isPrice(sale) || !isPrice(addedSale) || !isPrice(lowest)) return null;
   if (!isTime(addedAt) || !isTime(seenAt)) return null;

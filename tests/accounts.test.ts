@@ -29,7 +29,7 @@ const signIn = async (email: string) => {
 };
 
 beforeEach(async () => {
-  await db.query('truncate users, invites, codes, settings, sessions, user_data, issues');
+  await db.query('truncate users, invites, codes, settings cascade');
 });
 
 test('while sign-ups are closed, only registered people get a code', async () => {

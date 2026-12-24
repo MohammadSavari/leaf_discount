@@ -15,7 +15,7 @@ export const text = {
   alerts: (n: number) => (n === 1 ? '1 price alert' : `${n} price alerts`),
   skipped: (n: number) => (n === 1 ? '1 item could not be read and is not shown.' : `${n} items could not be read and are not shown.`),
   emptyTitle: 'Nothing on your watchlist yet',
-  empty: 'Items appear here once the browser extension is connected and has sent its watchlist. Connecting is not available yet.',
+  empty: 'Connect the browser extension, and the items you watch will appear here.',
   noMatchTitle: 'No items match',
   noMatch: 'Try fewer filters.',
 
@@ -85,6 +85,28 @@ export const text = {
   mail: (code: string) =>
     `Your one-time code is: ${code}\n\nIt works once and expires in 10 minutes.\n\n` +
     'Nobody will ever ask you for this code. If you did not request it, ignore this message.',
+
+  settings: 'Settings',
+  extension: 'Browser extension',
+  connectExtension: 'Connect the extension',
+  connectIntro: 'Prices and pictures come from the extension on your computer. To connect it, enter this site’s address and a connection code in its settings.',
+  showCode: 'Show a connection code',
+  anotherCode: 'Show another code',
+  connectNote: 'It works once and expires in 10 minutes.',
+  connected: 'Connected browsers',
+  noDevices: 'No browser is connected.',
+  neverSynced: 'Nothing has been synced yet.',
+  lastChange: 'Watchlist last changed',
+  lastUsed: 'Last synced',
+  disconnect: 'Disconnect',
+
+  setTarget: 'Target price',
+  targetLabel: 'Alert me at or below ($)',
+  saveTarget: 'Save target',
+  targetNote: 'Leave it empty to be alerted when the price drops below what it was when added.',
+  targetSaved: 'Saved. The extension gets it at its next sync.',
+  badPrice: 'Enter a price such as 65 or 65.50.',
+  notWatched: 'This item is no longer on your watchlist.',
 
   admin: 'Admin',
   newUsers: 'New users',

@@ -1,20 +1,23 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Picture } from '@/components/picture';
 import { PriceChart } from '@/components/price-chart';
 import { AlertBadge, LastSeen, Price } from '@/components/price';
-import { loadWatchlist } from '@/lib/data';
+import { TargetForm } from '@/components/target-form';
+import { loadWatchlist, showsSample } from '@/lib/data';
 import * as deals from '@/lib/deals';
 import { formatDate } from '@/lib/format';
 import { text } from '@/lib/text';
 
 async function findWatch(params: PageProps<'/item/[id]'>['params']) {
-  const [{ id }, { items }] = await Promise.all([params, loadWatchlist()]);
-  return items.find(w => w.id === id) ?? notFound();
+  const [{ id }, { items, pictures }] = await Promise.all([params, loadWatchlist()]);
+  const watch = items.find(w => w.id === id) ?? notFound();
+  return { watch, picture: pictures.get(id) };
 }
 
 export async function generateMetadata({ params }: PageProps<'/item/[id]'>): Promise<Metadata> {
-  return { title: (await findWatch(params)).name };
+  return { title: (await findWatch(params)).watch.name };
 }
 
 function change(from: number | undefined, to: number) {
@@ -24,7 +27,7 @@ function change(from: number | undefined, to: number) {
 }
 
 export default async function ItemPage({ params }: PageProps<'/item/[id]'>) {
-  const w = await findWatch(params);
+  const { watch: w, picture } = await findWatch(params);
   const start = w.history[0];
 
   return (
@@ -32,6 +35,7 @@ export default async function ItemPage({ params }: PageProps<'/item/[id]'>) {
       <p><Link className="back" href="/">← {text.back}</Link></p>
 
       <section className="card">
+        {picture && <Picture src={picture} />}
         {w.brand && <p className="brand">{w.brand}</p>}
         <h1>{w.name}</h1>
         <Price watch={w} large />
@@ -61,6 +65,8 @@ export default async function ItemPage({ params }: PageProps<'/item/[id]'>) {
           <dd>{deals.money(w.addedSale)}<small>{formatDate(w.addedAt)}</small></dd>
         </div>
       </dl>
+
+      {!showsSample() && <TargetForm id={w.id} target={w.target} />}
 
       <section className="card">
         <h2>{text.history}</h2>

@@ -23,7 +23,7 @@ export interface Person {
 
 // Keyed, because a plain hash of a 6-digit code can be reversed by trying them all.
 // The label keeps hashes made for one purpose from being accepted for another.
-const hash = (secret: string, label: string, value: string) =>
+export const hash = (secret: string, label: string, value: string) =>
   createHmac('sha256', secret).update(`${label}:${value}`).digest();
 
 export function readEmail(value: unknown): string | null {
@@ -114,26 +114,31 @@ export async function signInAsAdmin(db: Database, secret: string, adminCode: str
   return createSession(db, secret, String(rows[0]?.id), device);
 }
 
-async function createSession(db: Database, secret: string, userId: string, device: string): Promise<string> {
+// Website visits last 30 days from the last use, connected extensions 180.
+const LIFETIME = "case when extension then interval '180 days' else interval '30 days' end";
+
+export async function createSession(db: Database, secret: string, userId: string, device: string, extension = false): Promise<string> {
   await db.query('delete from sessions where expires_at < now()');
   const token = randomBytes(32).toString('base64url');
   await db.query(
-    `insert into sessions (token_hash, user_id, device_name, expires_at) values ($1, $2, $3, now() + interval '30 days')`,
-    [hash(secret, 'session', token), userId, device.slice(0, 200)]);
+    `insert into sessions (token_hash, user_id, device_name, extension, expires_at)
+     select $1, $2, $3, extension, now() + ${LIFETIME} from (select $4::boolean as extension) e`,
+    [hash(secret, 'session', token), userId, device.slice(0, 200), extension]);
   return token;
 }
 
-// The person a session belongs to. Using the site keeps the session alive for 30 more days.
-export async function findSession(db: Database, secret: string, token: string): Promise<User | null> {
+// The person a session belongs to. Each use extends it. A website session does not work
+// for the extension's calls, nor the other way round.
+export async function findSession(db: Database, secret: string, token: string, extension = false): Promise<User | null> {
   const tokenHash = hash(secret, 'session', token);
   const { rows } = await db.query(
     `select u.id::text, u.email, u.is_admin, s.last_used_at < now() - interval '1 hour' as stale
-     from sessions s join users u on u.id = s.user_id where s.token_hash = $1 and s.expires_at > now()`, [tokenHash]);
+     from sessions s join users u on u.id = s.user_id where s.token_hash = $1 and s.extension = $2 and s.expires_at > now()`, [tokenHash, extension]);
   const row = rows[0] as { id: string; email: string | null; is_admin: boolean; stale: boolean } | undefined;
   if (!row) return null;
   if (row.stale) {
     await db.query(
-      `update sessions set last_used_at = now(), expires_at = now() + interval '30 days' where token_hash = $1`, [tokenHash]);
+      `update sessions set last_used_at = now(), expires_at = now() + ${LIFETIME} where token_hash = $1`, [tokenHash]);
   }
   return { id: row.id, email: row.email, isAdmin: row.is_admin };
 }

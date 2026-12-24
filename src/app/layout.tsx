@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
+import { showsSample } from '@/lib/data';
 import { currentUser } from '@/lib/session';
 import { storeName } from '@/lib/store';
 import { text } from '@/lib/text';
@@ -34,11 +35,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           {user && (
             <nav>
               {user.isAdmin && <Link href="/admin">{text.admin}</Link>}
+              <Link href="/settings">{text.settings}</Link>
               <form action="/sign-out" method="post"><button className="link" type="submit">{text.signOut}</button></form>
             </nav>
           )}
         </header>
-        {user && <p className="notice">{text.sampleNotice}</p>}
+        {user && showsSample() && <p className="notice">{text.sampleNotice}</p>}
         <main id="content" tabIndex={-1}>{children}</main>
         <footer>
           {user && <p>{text.pricesNote}</p>}

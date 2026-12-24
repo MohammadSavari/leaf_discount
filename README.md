@@ -6,7 +6,7 @@ A private, phone-first website where the owner and invited friends track prices 
 
 This is an unofficial project. It is not affiliated with or endorsed by the store.
 
-**Status:** the site is locked behind sign-in, and shows sample data. People cannot import or sync their own items yet.
+**Status:** the site is locked behind sign-in and ready to receive watchlists, prices and pictures. The extension cannot send them yet.
 
 ## How it works
 
@@ -29,7 +29,7 @@ collects prices      --->    pages and API          <--->   views and edits
 | [Backblaze B2](https://www.backblaze.com/cloud-storage) | Private storage for database backups |
 | ProxyNova | Sends the 6-digit sign-in codes. For personal use only, see [Access](#access) |
 
-- **Backblaze is not needed for the first pages.** It becomes useful once there is real data, because Neon's free plan can only restore the last 6 hours. Do not use it to keep the store's product pictures without permission.
+- **Backblaze is not needed for the first pages.** It becomes useful once there is real data, because Neon's free plan can only restore the last 6 hours. Product pictures are kept in Neon, not here.
 
 Plans and limits were checked in December 2026. Check them again before relying on them.
 
@@ -48,10 +48,13 @@ Nothing but the sign-in page is visible without signing in.
 | File | Contents |
 |---|---|
 | `docs/HANDOFF.md` (not on GitHub) | Specification: data format, rules, security, decisions. Read this first |
+| `docs/EXTENSION_SYNC.md` (not on GitHub) | How the extension connects and sends its data |
 | `AGENTS.md` (not on GitHub) | Rules for AI coding agents |
-| [src/data/sample-data.json](src/data/sample-data.json) | Test data the pages show for now |
+| [src/data/sample-data.json](src/data/sample-data.json) | Made-up test data, shown only with `SAMPLE_DATA=1` |
 | [src/lib/accounts.ts](src/lib/accounts.ts) | Rules for sign-in codes, sessions and who may enter |
 | [src/lib/data.ts](src/lib/data.ts) | The one place pages load data from |
+| [src/lib/sync.ts](src/lib/sync.ts) | Rules for connected extensions, synced data and pictures |
+| [src/lib/sync-data.ts](src/lib/sync-data.ts) | Checks everything the extension sends |
 | [src/lib/watchlist.ts](src/lib/watchlist.ts) | Checks and cleans imported data |
 | [src/lib/deals.ts](src/lib/deals.ts) | Discount, alert and link rules, the same as the extension's |
 | [src/lib/store.ts](src/lib/store.ts) | Reads which store is tracked from the environment variables |
@@ -109,7 +112,7 @@ To change the tables, add a new numbered file to [db/migrations/](db/migrations/
    - **Cron schedule:** `0 8 * * *` (daily at 08:00 UTC)
    - No public domain and no pre-deploy command
 
-Backups older than 30 days are deleted, but only after a new one has been saved and checked. Sessions and sign-in codes are not saved, so people sign in again after a restore.
+Backups older than 30 days are deleted, but only after a new one has been saved and checked. Sessions, codes and pictures are not saved. After a restore, people sign in and connect the extension again, and it sends the pictures again.
 
 **To restore:**
 
@@ -159,7 +162,7 @@ The website uses [Next.js](https://nextjs.org) with TypeScript for both pages an
 | `npm run backup` | Save the database to Backblaze and delete backups older than 30 days |
 | `npm run restore` | List the backups, or restore one into an empty database |
 
-Set `SAMPLE_DATA=empty` to see the pages with no data.
+Set `SAMPLE_DATA=1` to show the made-up items instead of the signed-in person's own.
 
 ## Privacy
 

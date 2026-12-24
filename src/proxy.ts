@@ -6,6 +6,8 @@ import { SESSION_COOKIE } from '@/lib/cookie';
 //
 // Next.js needs a few inline scripts. A nonce, new for every request, allows only those.
 export function proxy(request: NextRequest) {
+  // The extension's calls carry a token instead of a cookie, and check it themselves.
+  if (request.nextUrl.pathname.startsWith('/api/')) return NextResponse.next();
   if (request.nextUrl.pathname !== '/sign-in' && !request.cookies.has(SESSION_COOKIE)) {
     return NextResponse.redirect(new URL('/sign-in', request.url), 303);
   }
