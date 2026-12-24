@@ -55,6 +55,8 @@ Nothing but the sign-in page is visible without signing in.
 | [src/lib/data.ts](src/lib/data.ts) | The one place pages load data from |
 | [src/lib/sync.ts](src/lib/sync.ts) | Rules for connected extensions, synced data and pictures |
 | [src/lib/found-deals.ts](src/lib/found-deals.ts) | Rules for the deals the extension saw while browsing |
+| [src/lib/filters.ts](src/lib/filters.ts) | Filters and orders for the watchlist and the deals |
+| [src/lib/price-changes.ts](src/lib/price-changes.ts) | Finds changes in a price history |
 | [src/lib/categories.ts](src/lib/categories.ts) | Reads categories from product links |
 | [src/lib/sync-data.ts](src/lib/sync-data.ts) | Checks everything the extension sends |
 | [src/lib/watchlist.ts](src/lib/watchlist.ts) | Checks and cleans imported data |
@@ -114,7 +116,7 @@ To change the tables, add a new numbered file to [db/migrations/](db/migrations/
    - **Cron schedule:** `0 8 * * *` (daily at 08:00 UTC)
    - No public domain and no pre-deploy command
 
-Backups older than 30 days are deleted, but only after a new one has been saved and checked. Sessions, codes, deals and pictures are not saved. After a restore, people sign in and connect the extension again. It sends the pictures again, and the deals as they are seen again.
+Backups older than 30 days are deleted, but only after a new one has been saved and checked. Sessions, codes and pictures are not saved. After a restore, people sign in and connect the extension again, and it sends the pictures again.
 
 **To restore:**
 

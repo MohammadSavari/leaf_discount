@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { priceAt, priceScale, stepPath } from '../src/lib/chart.ts';
 import * as deals from '../src/lib/deals.ts';
-import { readFilters } from '../src/lib/filters.ts';
 import { formatAgo } from '../src/lib/format.ts';
 import { readExport } from '../src/lib/watchlist.ts';
 
@@ -52,12 +51,6 @@ test('cleans optional fields', () => {
   assert.deepEqual([w?.name, w?.brand, w?.type, w?.list, w?.target], ['Unnamed product', '', null, null, null]);
   assert.deepEqual(w?.history, [{ t: 1, p: 9 }, { t: 2, p: 5 }]);
   assert.equal(only({ name: 'x'.repeat(1000) })?.name.length, 300);
-});
-
-test('reads filters from the address', () => {
-  assert.deepEqual(readFilters({}), { text: '', brand: '', type: '', sort: 'price' });
-  assert.deepEqual(readFilters({ text: ['a', 'b'], sort: 'constructor' }), { text: 'a', brand: '', type: '', sort: 'price' });
-  assert.equal(readFilters({ sort: 'name' }).sort, 'name');
 });
 
 test('draws price history as steps', () => {

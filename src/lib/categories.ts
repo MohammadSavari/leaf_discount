@@ -64,3 +64,10 @@ export function browse<T extends { href: string }>(items: T[], category: string)
   const way = chosen.map((slug, i) => ({ path: chosen.slice(0, i + 1).join('/'), name: categoryName(slug) }));
   return { found, inside, way };
 }
+
+// Every brand and its number of items, by name.
+export function countBrands(items: { brand: string }[]): [string, number][] {
+  const counts = new Map<string, number>();
+  for (const { brand } of items) if (brand) counts.set(brand, (counts.get(brand) ?? 0) + 1);
+  return [...counts].sort((a, b) => a[0].localeCompare(b[0]));
+}

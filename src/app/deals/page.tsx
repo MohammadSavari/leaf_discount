@@ -3,24 +3,23 @@ import Link from 'next/link';
 import { CategoryNav } from '@/components/category-nav';
 import { DealCard } from '@/components/deal-card';
 import { FilterForm } from '@/components/filter-form';
+import { Pager } from '@/components/pager';
 import { Tabs } from '@/components/tabs';
-import { browse } from '@/lib/categories';
-import { loadDeals } from '@/lib/data';
-import * as rules from '@/lib/deals';
-import { pageOf, readCategory, readFilters } from '@/lib/filters';
+import { browse, countBrands } from '@/lib/categories';
+import { loadDeals, loadWatchlist } from '@/lib/data';
+import { addressOf, choose, pageOf, readCategory, readChoice } from '@/lib/filters';
 import { text } from '@/lib/text';
 
 export const metadata: Metadata = { title: text.deals };
 
 export default async function DealsPage({ searchParams }: PageProps<'/deals'>) {
-  const [{ items, pictures }, params] = await Promise.all([loadDeals(), searchParams]);
-  const filters = readFilters(params);
+  const [{ items, pictures }, watchlist, params] = await Promise.all([loadDeals(), loadWatchlist(), searchParams]);
+  const choice = readChoice(params);
   const category = readCategory(params);
+  const watched = new Set(watchlist.items.map(w => w.id));
   const { found: inCategory, inside, way } = browse(items, category);
-  const found = rules.findDeals(inCategory, filters);
+  const found = choose(inCategory, choice, watched);
   const { shown, page, pages } = pageOf(found, params.page);
-  const brands = [...new Set(inCategory.map(d => d.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  const address = (n: number) => `/deals?${new URLSearchParams({ ...filters, category, page: String(n) })}`;
 
   return (
     <>
@@ -34,10 +33,10 @@ export default async function DealsPage({ searchParams }: PageProps<'/deals'>) {
         </section>
       ) : (
         <>
-          <p className="muted">{found.length === items.length ? text.items(items.length) : text.shown(found.length, items.length)}</p>
           <p className="muted">{text.dealsNote}</p>
-          <CategoryNav action="/deals" filters={filters} way={way} inside={inside} />
-          <FilterForm action="/deals" category={category} filters={filters} brands={brands} types={['sale', 'special']} />
+          <CategoryNav page="/deals" choice={choice} way={way} inside={inside} />
+          <FilterForm page="/deals" category={category} choice={choice} brands={countBrands(inCategory)} types={['sale', 'special']} />
+          <p className="muted" role="status">{found.length === items.length ? text.items(items.length) : text.shown(found.length, items.length)}</p>
           {found.length === 0 ? (
             <section className="card message">
               <h2>{text.noMatchTitle}</h2>
@@ -46,16 +45,10 @@ export default async function DealsPage({ searchParams }: PageProps<'/deals'>) {
             </section>
           ) : (
             <ul className="watches">
-              {shown.map(d => <li key={d.id}><DealCard deal={d} picture={pictures.get(d.id)} /></li>)}
+              {shown.map(d => <li key={d.id}><DealCard deal={d} picture={pictures.get(d.id)} watched={watched.has(d.id)} /></li>)}
             </ul>
           )}
-          {pages > 1 && (
-            <nav className="pager" aria-label={text.pages}>
-              {page > 1 && <Link className="button" href={address(page - 1)}>← {text.previous}</Link>}
-              <span>{text.pageOf(page, pages)}</span>
-              {page < pages && <Link className="button" href={address(page + 1)}>{text.next} →</Link>}
-            </nav>
-          )}
+          <Pager page={page} pages={pages} address={n => addressOf('/deals', choice, category, n)} />
         </>
       )}
     </>

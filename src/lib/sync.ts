@@ -53,12 +53,15 @@ export async function readData(db: Database, userId: string) {
   return row ?? { revision: 0, data: EMPTY, saved: null };
 }
 
+// SQL for the deals that are shown: still discounted, and seen in the last 30 days.
+export const ACTIVE_DEAL = "not ended and seen_at >= now() - interval '30 days'";
+
 // Deletes pictures of items that are neither watched nor a deal any more.
 export async function prunePictures(db: Database, userId: string) {
   await db.query(
     `delete from pictures where user_id = $1
        and product_id not in (select w ->> 'id' from user_data, jsonb_array_elements(data -> 'watches') w where user_id = $1)
-       and product_id not in (select product_id from deals where user_id = $1)`, [userId]);
+       and product_id not in (select product_id from deals where user_id = $1 and ${ACTIVE_DEAL})`, [userId]);
 }
 
 // Must run in a transaction. Returns the new revision, or null if the data was based on an old one.
@@ -96,7 +99,7 @@ export async function savePicture(db: Database, userId: string, productId: strin
   const { rows } = await db.query('select data from user_data where user_id = $1 for update', [userId]);
   const data = rows[0]?.data as SyncData | undefined;
   if (!data?.watches.some(w => w.id === productId)) {
-    const deal = await db.query('select 1 from deals where user_id = $1 and product_id = $2 for update', [userId, productId]);
+    const deal = await db.query(`select 1 from deals where user_id = $1 and product_id = $2 and ${ACTIVE_DEAL} for update`, [userId, productId]);
     if (!deal.rows.length) return false;
   }
   await db.query(

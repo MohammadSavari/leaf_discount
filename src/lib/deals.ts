@@ -43,7 +43,7 @@ export function watchAlert(w: { target: number | null; sale: number; addedSale: 
   return w.sale < w.addedSale ? 'dropped' : null;
 }
 
-const fold = (s: string) => clean(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export const fold = (s: string) => clean(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const saved = (p: Product) => (p.list ? p.list - p.sale : 0);
 
 const COMPARE: Record<Sort, (a: Product, b: Product) => number> = {
