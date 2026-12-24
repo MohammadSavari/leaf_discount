@@ -1,0 +1,56 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Real watchlists, exports and database backups (docs/sample-data.json is test data and stays)
+/exports/
+/backups/
+*.dump
+*.sql.gz
+*watchlist*.json
+
+# Saved store pages: may contain account details
+/docs/pages/
+/saved-pages/
+*.mhtml
+
+# Dependencies
+node_modules/
+
+# Build output, caches and test reports
+.next/
+/dist/
+/build/
+/out/
+.cache/
+*.tsbuildinfo
+next-env.d.ts
+/coverage/
+/playwright-report/
+/test-results/
+
+# Logs
+/logs/
+*.log
+
+# Local tools
+.railway/
+.neon
+.claude/settings.local.json
+
+# Editors and operating systems
+.vscode/*
+!.vscode/extensions.json
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+
+
+email_send_guidence.md
+AGENTS.md
+docs/
