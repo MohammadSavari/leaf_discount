@@ -6,7 +6,7 @@ A private, phone-first website where the owner and invited friends track prices 
 
 This is an unofficial project. It is not affiliated with or endorsed by the store.
 
-**Status:** the watchlist and item pages work locally with sample data. There is no database, sign-in or sync yet.
+**Status:** the watchlist and item pages are online with sample data. The database tables exist, but the pages do not use them yet. There is no sign-in or sync.
 
 ## How it works
 
@@ -46,6 +46,7 @@ Plans and limits were checked in December 2026. Check them again before relying 
 | [src/lib/deals.ts](src/lib/deals.ts) | Discount, alert and link rules, the same as the extension's |
 | [src/lib/store.ts](src/lib/store.ts) | Reads which store is tracked from the environment variables |
 | [tests/deals.test.ts](tests/deals.test.ts) | Tests for the deal rules |
+| [db/](db/) | Database tables, and the script that creates them |
 | `docs/store.js` (not on GitHub) | The extension's storage code, for reference only |
 | `docs/email_send_guidence.md` (not on GitHub) | Notes on sending sign-in codes |
 
@@ -80,9 +81,11 @@ After this, each push to the main branch deploys automatically.
 ### Neon (step 4)
 
 1. Create a project at [neon.com](https://neon.com), in the region closest to the Railway service.
-2. Create a second branch named `development`, so local work never touches real data.
-3. Open **Connect** and copy both connection strings for each branch: pooled for the website, direct for table changes and backups.
-4. Put the `development` strings in the local `.env` and the main branch's strings in Railway's variables.
+2. Open **Connect** and copy both connection strings: pooled for the website, direct for table changes and backups.
+3. Put them in the local `.env` and in Railway's variables. **Both use the same database, so local work touches the live data.**
+4. In Railway, set the service's pre-deploy command to `npm run migrate`. Each deployment then updates the tables first, and stops if that fails.
+
+To change the tables, add a new numbered file to [db/migrations/](db/migrations/). Never edit one that has been applied.
 
 ### Backblaze B2 (step 6)
 
@@ -127,6 +130,7 @@ The website uses [Next.js](https://nextjs.org) with TypeScript for both pages an
 | `npm run typecheck` | Check types |
 | `npm run build` | Build for production, including the type check |
 | `npm start` | Run the production build |
+| `npm run migrate` | Create or update the database tables |
 
 Set `SAMPLE_DATA=empty` to see the pages with no data.
 
