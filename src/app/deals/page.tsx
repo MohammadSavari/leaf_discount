@@ -34,7 +34,7 @@ export default async function DealsPage({ searchParams }: PageProps<'/deals'>) {
       ) : (
         <>
           <p className="muted">{text.dealsNote}</p>
-          <CategoryNav page="/deals" choice={choice} way={way} inside={inside} />
+          <CategoryNav address={c => addressOf('/deals', { ...choice, brands: [] }, c)} way={way} inside={inside} />
           <FilterForm page="/deals" category={category} choice={choice} brands={countBrands(inCategory)} types={['sale', 'special']} />
           <p className="muted" role="status">{found.length === items.length ? text.items(items.length) : text.shown(found.length, items.length)}</p>
           {found.length === 0 ? (

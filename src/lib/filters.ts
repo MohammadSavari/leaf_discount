@@ -57,6 +57,8 @@ export type Params = Record<string, string | string[] | undefined>;
 const PAGE_SIZE = 50;
 const DAY = 86_400_000;
 
+export const isRecent = (t: number, days: number, now: number) => !days || now - t <= days * DAY;
+
 // One page of a long list. An unusable page number gives the nearest page there is.
 export function pageOf<T>(items: T[], value: string | string[] | undefined) {
   const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
@@ -68,7 +70,8 @@ function readAll(params: Params, key: string): string[] {
   const value = params[key] ?? [];
   return (Array.isArray(value) ? value : [value]).slice(0, 100).map(v => v.slice(0, 300));
 }
-const readOne = (params: Params, key: string) => readAll(params, key)[0] ?? '';
+export const readOne = (params: Params, key: string) => readAll(params, key)[0] ?? '';
+export const readList = (params: Params, key: string) => [...new Set(readAll(params, key).filter(Boolean))];
 
 // The chosen category, such as men/clothing/pants. Empty for all of them.
 export const readCategory = (params: Params) => readOne(params, 'category');
@@ -81,7 +84,7 @@ export function readChoice(params: Params): Choice {
   return {
     text: one('text').trim(),
     not: one('not').trim(),
-    brands: [...new Set(readAll(params, 'brand').filter(Boolean))],
+    brands: readList(params, 'brand'),
     type: oneOf('type', ['sale', 'special', 'regular']) ?? '',
     sort: oneOf('sort', SORTS) ?? 'price',
     off: oneOf('off', DISCOUNTS) ?? 0,
@@ -101,13 +104,18 @@ export function readChoice(params: Params): Choice {
 }
 
 // The page address for a choice. Leaves out everything that is not set.
-export function addressOf(page: string, choice: Partial<Choice>, category = '', number = 1): string {
+export const addressOf = (page: string, choice: Partial<Choice>, category = '', number = 1) =>
+  writeAddress(page, choice, ANYTHING, category, number);
+
+export function writeAddress<T extends { brands: string[] }>(
+  page: string, choice: Partial<T>, defaults: T, category: string, number: number,
+): string {
   const query = new URLSearchParams();
   if (category) query.set('category', category);
-  for (const key of Object.keys(ANYTHING) as (keyof Choice)[]) {
+  for (const key of Object.keys(defaults) as (keyof T & string)[]) {
     const value = choice[key];
     if (key === 'brands') choice.brands?.forEach(b => query.append('brand', b));
-    else if (value && value !== ANYTHING[key]) query.set(key, value === true ? '1' : String(value));
+    else if (value && value !== defaults[key]) query.set(key, value === true ? '1' : String(value));
   }
   if (number > 1) query.set('page', String(number));
   return query.size ? `${page}?${query}` : page;
@@ -129,7 +137,7 @@ const COMPARE: Partial<Record<Order, (a: Listed, b: Listed) => number>> = {
 export function choose<T extends Listed>(items: T[], c: Choice, watched: ReadonlySet<string> = new Set(), now = Date.now()): T[] {
   const brands = new Set(c.brands);
   const unwanted = deals.fold(c.not).split(' ').filter(Boolean);
-  const recent = (t: number, days: number) => !days || now - t <= days * DAY;
+  const recent = (t: number, days: number) => isRecent(t, days, now);
   const matches = (x: T) => {
     const was = x.list ?? x.sale; // items without a discount sell at their original price
     if (brands.size && !brands.has(x.brand)) return false;

@@ -1,9 +1,10 @@
 import 'server-only';
 import { cache } from 'react';
 import sample from '@/data/sample-data.json';
+import type { ItemChange } from './change-filters';
 import { db } from './db';
 import { findDeal, listChangedDeals, listDeals, type FoundDeal } from './found-deals';
-import { priceChanges, type PriceChange } from './price-changes';
+import { isLowest, priceChanges } from './price-changes';
 import { requireUser } from './session';
 import { storeOrigin } from './store';
 import { listPictures, readData } from './sync';
@@ -54,18 +55,9 @@ export const loadDeal = cache(async (id: string): Promise<{ deal: FoundDeal; pic
   return deal && { deal, picture: addresses(pictures).get(id) };
 });
 
-export interface ItemChange extends PriceChange {
-  id: string;
-  name: string;
-  brand: string;
-  href: string;
-  watched: boolean;
-  ended: boolean;
-}
+const RECENT = 180 * 86_400_000; // as long as deals are kept
 
-const RECENT = 30 * 86_400_000;
-
-// Price changes of the last 30 days, newest first. An item that is watched and also a
+// Price changes of the last 180 days, newest first. An item that is watched and also a
 // deal is listed once, with the watchlist's history.
 export async function loadChanges(): Promise<{ items: ItemChange[]; pictures: Map<string, string> }> {
   const user = await requireUser();
@@ -77,8 +69,11 @@ export async function loadChanges(): Promise<{ items: ItemChange[]; pictures: Ma
   const items = [
     ...watches.map(w => ({ ...w, watched: true, ended: false })),
     ...deals.filter(d => !watched.has(d.id)).map(d => ({ ...d, watched: false })),
-  ].flatMap(({ id, name, brand, href, watched, ended, history }) => priceChanges(history)
-    .filter(c => c.at >= since)
-    .map(c => ({ id, name, brand, href, watched, ended, ...c })));
+  ].flatMap(({ id, name, brand, href, type, sale, seenAt, watched, ended, history }) => {
+    const lowest = isLowest({ sale, history });
+    return priceChanges(history)
+      .filter(c => c.at >= since)
+      .map(c => ({ id, name, brand, href, type, sale, seenAt, watched, ended, lowest, ...c }));
+  });
   return { items: items.sort((a, b) => b.at - a.at), pictures };
 }

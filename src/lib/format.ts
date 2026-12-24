@@ -5,7 +5,18 @@ const DATE_TIME = new Intl.DateTimeFormat('en-CA', { dateStyle: 'medium', timeSt
 const RELATIVE = new Intl.RelativeTimeFormat('en-CA', { numeric: 'auto' });
 
 export const formatDate = (t: number) => DATE.format(t);
-export const formatDateTime = (t: number) => `${DATE_TIME.format(t)} (Toronto time)`;
+export const formatMoment = (t: number) => DATE_TIME.format(t);
+export const formatDateTime = (t: number) => `${formatMoment(t)} (Toronto time)`;
+
+// The day in Toronto as 2026-12-31, the form that date fields use. Such days sort as text.
+const DAY_PARTS = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: ZONE });
+export function dayOf(t: number): string {
+  const parts = Object.fromEntries(DAY_PARTS.formatToParts(t).map(p => [p.type, p.value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+// Noon UTC is the same day in Toronto.
+export const formatDay = (day: string) => formatDate(Date.parse(`${day}T12:00:00Z`));
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;

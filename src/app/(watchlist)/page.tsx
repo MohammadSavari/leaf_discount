@@ -6,7 +6,7 @@ import { WatchCard } from '@/components/watch-card';
 import { browse, countBrands } from '@/lib/categories';
 import { loadWatchlist } from '@/lib/data';
 import * as deals from '@/lib/deals';
-import { choose, readCategory, readChoice } from '@/lib/filters';
+import { addressOf, choose, readCategory, readChoice } from '@/lib/filters';
 import { text } from '@/lib/text';
 
 export default async function WatchlistPage({ searchParams }: PageProps<'/'>) {
@@ -34,7 +34,7 @@ export default async function WatchlistPage({ searchParams }: PageProps<'/'>) {
             {shown.length === items.length ? text.items(items.length) : text.shown(shown.length, items.length)}
             {alerts > 0 && ` · ${text.alerts(alerts)}`}
           </p>
-          <CategoryNav page="/" choice={choice} way={way} inside={inside} />
+          <CategoryNav address={c => addressOf('/', { ...choice, brands: [] }, c)} way={way} inside={inside} />
           <FilterForm page="/" category={category} choice={choice} brands={countBrands(found)} types={['sale', 'special', 'regular']} />
           {shown.length === 0 ? (
             <section className="card message">

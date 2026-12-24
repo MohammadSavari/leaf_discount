@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { DealType } from '@/lib/deals';
 import { addressOf, ANYTHING, CHANGES, DAYS, DISCOUNTS, SORTS, WATCHED, type Choice } from '@/lib/filters';
 import { text } from '@/lib/text';
+import { ActiveFilters, Brands, Money, Pick, Tick } from './filter-fields';
 
 type Page = '/' | '/deals';
 
@@ -41,31 +42,6 @@ function active(c: Choice): [string, Choice][] {
   return all.filter(([set]) => set).map(([, label, change]) => [label, without(change)]);
 }
 
-function Pick<T extends string | number>({ name, label, value, any, options }: {
-  name: string; label: string; value: T | ''; any?: string; options: (readonly [T, string])[];
-}) {
-  return (
-    <label>
-      {label}
-      <select name={name} defaultValue={value || ''}>
-        {any && <option value="">{any}</option>}
-        {options.map(([v, name]) => <option key={v} value={v}>{name}</option>)}
-      </select>
-    </label>
-  );
-}
-
-const Money = ({ name, label, value }: { name: string; label: string; value: number | null }) => (
-  <label>
-    {label}
-    <input name={name} inputMode="decimal" defaultValue={value ?? ''} maxLength={12} />
-  </label>
-);
-
-const Tick = ({ name, label, on, value = '1' }: { name: string; label: string; on: boolean; value?: string }) => (
-  <label className="tick"><input type="checkbox" name={name} value={value} defaultChecked={on} /> {label}</label>
-);
-
 // An ordinary form that puts the filters in the page address, so it needs no script.
 export function FilterForm({ page, category, choice: c, brands, types }: {
   page: Page;
@@ -95,14 +71,7 @@ export function FilterForm({ page, category, choice: c, brands, types }: {
           <Pick name="off" label={t.off} value={c.off || ''} any={t.anyOff} options={DISCOUNTS.map(d => [d, `${d}%`] as const)} />
           <Money name="min" label={t.min} value={c.min} />
           <Money name="max" label={t.max} value={c.max} />
-          {brands.length > 0 && (
-            <details className="wide">
-              <summary>{text.brand}{c.brands.length > 0 && ` (${c.brands.length})`}</summary>
-              <div className="ticks">
-                {brands.map(([b, n]) => <Tick key={b} name="brand" value={b} label={`${b} (${n})`} on={c.brands.includes(b)} />)}
-              </div>
-            </details>
-          )}
+          <Brands brands={brands} chosen={c.brands} />
           <fieldset className="wide">
             <legend>{t.changed}</legend>
             <Pick name="change" label={t.direction} value={c.change} any={t.anyChange} options={CHANGES.map(x => [x, t.changes[x]] as const)} />
@@ -130,17 +99,7 @@ export function FilterForm({ page, category, choice: c, brands, types }: {
           <Link className="button" href={addressOf(page, ANYTHING, category)}>{text.clear}</Link>
         </form>
       </details>
-      {set.length > 0 && (
-        <ul className="chips" aria-label={t.active}>
-          {set.map(([label, rest]) => (
-            <li key={label}>
-              <Link className="chip on" href={addressOf(page, rest, category)}>
-                {label} <span aria-hidden="true">✕</span><span className="visually-hidden"> ({text.remove})</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ActiveFilters filters={set.map(([label, rest]) => [label, addressOf(page, rest, category)])} />
     </>
   );
 }

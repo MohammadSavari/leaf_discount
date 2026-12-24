@@ -1,18 +1,15 @@
 import Link from 'next/link';
 import type { Category } from '@/lib/categories';
-import { addressOf, type Choice } from '@/lib/filters';
 import { text } from '@/lib/text';
 
-// Links to the categories inside the chosen one. The other filters stay, except the
-// brands, because the next category may not have them.
-export function CategoryNav({ page, choice, way, inside }: {
-  page: '/' | '/deals' | '/changes';
-  choice: Partial<Choice>;
+// Links to the categories inside the chosen one. The address should keep the
+// other filters, except the brands, because the next category may not have them.
+export function CategoryNav({ address, way, inside }: {
+  address: (category: string) => string;
   way: { path: string; name: string }[];
   inside: Category[];
 }) {
   if (!way.length && !inside.length) return null;
-  const address = (category: string) => addressOf(page, { ...choice, brands: [] }, category);
   return (
     <nav className="categories" aria-label={text.categories}>
       {way.length > 0 && (

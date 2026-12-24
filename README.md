@@ -56,6 +56,7 @@ Nothing but the sign-in page is visible without signing in.
 | [src/lib/sync.ts](src/lib/sync.ts) | Rules for connected extensions, synced data and pictures |
 | [src/lib/found-deals.ts](src/lib/found-deals.ts) | Rules for the deals the extension saw while browsing |
 | [src/lib/filters.ts](src/lib/filters.ts) | Filters and orders for the watchlist and the deals |
+| [src/lib/change-filters.ts](src/lib/change-filters.ts) | Filters and orders for the price changes |
 | [src/lib/price-changes.ts](src/lib/price-changes.ts) | Finds changes in a price history |
 | [src/lib/categories.ts](src/lib/categories.ts) | Reads categories from product links |
 | [src/lib/sync-data.ts](src/lib/sync-data.ts) | Checks everything the extension sends |

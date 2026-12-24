@@ -1,29 +1,36 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CategoryNav } from '@/components/category-nav';
+import { ChangeCard } from '@/components/change-card';
+import { ChangeFilters } from '@/components/change-filters';
 import { Pager } from '@/components/pager';
-import { Picture } from '@/components/picture';
-import { ChangeText } from '@/components/price-change';
 import { Tabs } from '@/components/tabs';
-import { browse } from '@/lib/categories';
+import { browse, countBrands } from '@/lib/categories';
+import { changesAddress, chooseChanges, readChangeChoice } from '@/lib/change-filters';
 import { loadChanges } from '@/lib/data';
-import * as rules from '@/lib/deals';
-import { addressOf, CHANGES, pageOf, readCategory, readChoice } from '@/lib/filters';
+import { pageOf, readCategory } from '@/lib/filters';
 import { formatDate } from '@/lib/format';
 import { text } from '@/lib/text';
 
 export const metadata: Metadata = { title: text.priceChanges };
 
-// Every price change of the last 30 days, newest first, for deals and watched items alike.
+// Every price change of the last 180 days, for deals and watched items alike.
 export default async function ChangesPage({ searchParams }: PageProps<'/changes'>) {
   const [{ items, pictures }, params] = await Promise.all([loadChanges(), searchParams]);
-  const { change } = readChoice(params);
+  const choice = readChangeChoice(params);
   const category = readCategory(params);
-  const { found, inside, way } = browse(items, category);
-  const wanted = found.filter(c => (change === 'down' ? c.to < c.from : change === 'up' ? c.to > c.from : true));
-  const { shown, page, pages } = pageOf(wanted, params.page);
+  const { found: inCategory, inside, way } = browse(items, category);
+  const found = chooseChanges(inCategory, choice);
+  const { shown, page, pages } = pageOf(found, params.page);
+  // Days are only useful as headings when the list is in order of time.
+  const byDay = choice.sort === 'newest' || choice.sort === 'oldest';
   const days = new Map<string, typeof shown>();
-  for (const c of shown) days.set(formatDate(c.at), [...(days.get(formatDate(c.at)) ?? []), c]);
+  for (const c of shown) {
+    const day = byDay ? formatDate(c.at) : text.changeSorts[choice.sort];
+    const list = days.get(day);
+    if (list) list.push(c);
+    else days.set(day, [c]);
+  }
 
   return (
     <>
@@ -37,44 +44,27 @@ export default async function ChangesPage({ searchParams }: PageProps<'/changes'
         </section>
       ) : (
         <>
-          <CategoryNav page="/changes" choice={{ change }} way={way} inside={inside} />
-          <nav className="chips" aria-label={text.filter.direction}>
-            {CHANGES.toReversed().map(c => {
-              const on = c === (change || 'any');
-              return (
-                <Link key={c} className={on ? 'chip on' : 'chip'} aria-current={on ? 'true' : undefined}
-                  href={addressOf('/changes', { change: c === 'any' ? '' : c }, category)}>{text.filter.changes[c]}</Link>
-              );
-            })}
-          </nav>
-          {shown.length === 0 && <p>{text.noMatchTitle}</p>}
+          <CategoryNav address={c => changesAddress({ ...choice, brands: [] }, c)} way={way} inside={inside} />
+          <ChangeFilters category={category} choice={choice} brands={countBrands(inCategory)} />
+          <p className="muted" role="status">
+            {found.length === items.length ? text.changeCount(items.length) : text.changesShown(found.length, items.length)}
+          </p>
+          {found.length === 0 && (
+            <section className="card message">
+              <h2>{text.noChangeMatches}</h2>
+              <p>{text.noMatch}</p>
+              <Link className="button" href="/changes">{text.clear}</Link>
+            </section>
+          )}
           {[...days].map(([day, list]) => (
             <section key={day} className="day">
               <h2>{day}</h2>
               <ul className="watches">
-                {list.map(c => (
-                  <li key={`${c.id}-${c.at}`}>
-                    <article className="card watch small">
-                      <Picture src={pictures.get(c.id)} />
-                      <div>
-                        {c.brand && <p className="brand">{c.brand}</p>}
-                        <h3><Link href={c.watched ? `/item/${c.id}` : `/deals/${c.id}`}>{c.name}</Link></h3>
-                        <p className="price">
-                          <s><span className="visually-hidden">{text.before} </span>{rules.money(c.from)}</s>
-                          <span aria-hidden="true">→</span>
-                          <strong><span className="visually-hidden">{text.after} </span>{rules.money(c.to)}</strong>
-                          <ChangeText change={c} />
-                        </p>
-                        {c.watched && <p className="tag">★ {text.onWatchlist}</p>}
-                        {c.ended && <p className="muted">{text.ended}</p>}
-                      </div>
-                    </article>
-                  </li>
-                ))}
+                {list.map(c => <li key={`${c.id}-${c.at}`}><ChangeCard change={c} picture={pictures.get(c.id)} /></li>)}
               </ul>
             </section>
           ))}
-          <Pager page={page} pages={pages} address={n => addressOf('/changes', { change }, category, n)} />
+          <Pager page={page} pages={pages} address={n => changesAddress(choice, category, n)} />
         </>
       )}
     </>

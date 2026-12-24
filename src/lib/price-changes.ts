@@ -14,6 +14,9 @@ export function priceChanges(history: PricePoint[]): PriceChange[] {
   });
 }
 
+// The size of a change, rounded as it is shown.
+export const changePercent = (c: PriceChange) => Math.round((Math.abs(c.to - c.from) / c.from) * 100);
+
 export const lastChange = (history: PricePoint[]) => priceChanges(history).at(-1) ?? null;
 
 // Only meaningful once the price has changed: a price seen once is always the lowest.

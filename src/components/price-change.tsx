@@ -1,7 +1,7 @@
 import { stepPath } from '@/lib/chart';
 import * as deals from '@/lib/deals';
 import { formatAgo, formatDateTime } from '@/lib/format';
-import { isLowest, lastChange, type PriceChange } from '@/lib/price-changes';
+import { changePercent, isLowest, lastChange, type PriceChange } from '@/lib/price-changes';
 import { text } from '@/lib/text';
 import type { PricePoint } from '@/lib/watchlist';
 
@@ -26,8 +26,7 @@ function Sparkline({ history, seenAt }: { history: PricePoint[]; seenAt: number 
 export function ChangeText({ change: c }: { change: PriceChange }) {
   const down = c.to < c.from;
   const amount = deals.money(Math.abs(c.to - c.from));
-  const percent = Math.round((Math.abs(c.to - c.from) / c.from) * 100);
-  return <span className={down ? 'down' : 'up'}>{down ? text.down(amount) : text.up(amount)} ({percent}%)</span>;
+  return <span className={down ? 'down' : 'up'}>{down ? text.down(amount) : text.up(amount)} ({changePercent(c)}%)</span>;
 }
 
 // The latest price change of an item. Shows nothing until its price has changed.

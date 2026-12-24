@@ -1,4 +1,5 @@
 import type { DealType } from './deals.ts';
+import type { ChangeOrder } from './change-filters.ts';
 import type { Order } from './filters.ts';
 
 // Every fixed text on the site, in one place so it can be translated later.
@@ -60,6 +61,18 @@ export const text = {
     direction: 'Latest change',
     when: 'When it changed',
     anyChange: 'Changed or not',
+    period: 'Period',
+    kind: 'Kind of change',
+    from: 'Changed from',
+    to: 'Changed up to',
+    by: 'Changed by at least',
+    anyBy: 'Any amount',
+    atLeastBy: (n: number) => `Changed by at least ${n}%`,
+    newPrice: 'New price',
+    newMin: 'New price from ($)',
+    newMax: 'New price up to ($)',
+    lowestNow: 'Now at its lowest price seen',
+    discounted: 'Still discounted when last seen',
     changes: { down: 'Price dropped', up: 'Price went up', any: 'Any change' },
     lowest: 'Lowest price seen',
     more: 'More',
@@ -87,6 +100,14 @@ export const text = {
     new: 'Newest first',
     seen: 'Last seen',
   } satisfies Record<Order, string>,
+  changeSorts: {
+    newest: 'Newest change',
+    oldest: 'Oldest change',
+    drop: 'Biggest drop (%)',
+    rise: 'Biggest increase (%)',
+    low: 'Lowest new price',
+    high: 'Highest new price',
+  } satisfies Record<ChangeOrder, string>,
   types: { sale: 'Sale', special: 'Likely special', regular: 'Regular price' } satisfies Record<DealType, string>,
 
   now: 'Current price',
@@ -97,11 +118,16 @@ export const text = {
   lastSeen: 'Last seen',
 
   priceChanges: 'Price changes',
-  changesNote: 'Prices that changed in the last 30 days, for deals and watched items.',
+  changesNote: 'Changes from the last 180 days, for deals and watched items. The time is when the extension first saw the new price, in Toronto time; the store may have changed it earlier.',
+  changeCount: (n: number) => (n === 1 ? '1 change' : `${n} changes`),
+  changesShown: (n: number, total: number) => `${n} of ${total} changes`,
+  noChangeMatches: 'No price changes match',
+  changed: 'Changed',
+  nowAt: (price: string) => `Price when last seen: ${price}`,
   noChangesTitle: 'No price changes yet',
   noChanges: 'A change appears here once the extension sees an item again at another price.',
   before: 'Before',
-  after: 'Now',
+  after: 'After',
   from: (price: string) => `from ${price}`,
   ended: 'No longer discounted when last seen.',
   onWatchlist: 'On your watchlist',

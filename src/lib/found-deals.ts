@@ -131,9 +131,9 @@ export const listDeals = (db: Database, userId: string) => readDeals(db, userId,
 export const findDeal = async (db: Database, userId: string, productId: string) =>
   (await readDeals(db, userId, 'product_id = $2', [productId]))[0] ?? null;
 
-// Deals whose price has changed, ended ones too.
+// Deals whose price has changed, ended and old ones too.
 export const listChangedDeals = (db: Database, userId: string) =>
-  readDeals(db, userId, "jsonb_array_length(history) > 1 and seen_at >= now() - interval '30 days'");
+  readDeals(db, userId, 'jsonb_array_length(history) > 1');
 
 // The next few deals without a picture, the biggest discounts first. The extension gets
 // them slowly, so it is never given the whole list.
