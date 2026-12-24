@@ -26,7 +26,7 @@ export interface DealNews {
 
 const MAX_BATCH = 1000;
 const KEEP_DAYS = 30;
-const MAX_DEALS = 10_000;
+const MAX_DEALS = 20_000;
 const MAX_PICTURES = 5000; // about 100 MB per person
 const PICTURES_PER_ANSWER = 30;
 
