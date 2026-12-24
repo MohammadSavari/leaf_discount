@@ -6,7 +6,7 @@ A private, phone-first website where the owner and invited friends track prices 
 
 This is an unofficial project. It is not affiliated with or endorsed by the store.
 
-**Status:** the watchlist and item pages are online with sample data. The database tables exist, but the pages do not use them yet. There is no sign-in or sync.
+**Status:** the site is locked behind sign-in, and shows sample data. People cannot import or sync their own items yet.
 
 ## How it works
 
@@ -27,12 +27,21 @@ collects prices      --->    pages and API          <--->   views and edits
 | [Railway](https://railway.com) | Runs the website and its API |
 | [Neon](https://neon.com) | Postgres database |
 | [Backblaze B2](https://www.backblaze.com/cloud-storage) | Private storage for database backups |
-| E-mail service, not chosen | Sends the 6-digit sign-in codes |
+| ProxyNova | Sends the 6-digit sign-in codes. For personal use only, see [Access](#access) |
 
 - **Backblaze is not needed for the first pages.** It becomes useful once there is real data, because Neon's free plan can only restore the last 6 hours. Do not use it to keep the store's product pictures without permission.
-- **Use an e-mail service with an HTTPS API.** Railway blocks ordinary e-mail sending (SMTP) below its Pro plan.
 
 Plans and limits were checked in December 2026. Check them again before relying on them.
+
+## Access
+
+Nothing but the sign-in page is visible without signing in.
+
+- **Admin:** signs in with the code in `ADMIN_CODE`. No e-mail is involved.
+- **Everyone else:** signs in with a 6-digit code sent by e-mail. The admin page decides who may: only registered addresses (the default), or anyone who signs up.
+- **To sign everyone out,** change `AUTH_SECRET`. Do this, and change `ADMIN_CODE`, if the admin code ever leaks.
+
+**ProxyNova can read every code it sends,** so it could sign in as that person. It is also often busy, and messages may land in spam or never arrive. Before inviting friends, replace it with a regular e-mail service: only [src/lib/mail.ts](src/lib/mail.ts) has to change.
 
 ## Files
 
@@ -41,6 +50,7 @@ Plans and limits were checked in December 2026. Check them again before relying 
 | `docs/HANDOFF.md` (not on GitHub) | Specification: data format, rules, security, decisions. Read this first |
 | `AGENTS.md` (not on GitHub) | Rules for AI coding agents |
 | [src/data/sample-data.json](src/data/sample-data.json) | Test data the pages show for now |
+| [src/lib/accounts.ts](src/lib/accounts.ts) | Rules for sign-in codes, sessions and who may enter |
 | [src/lib/data.ts](src/lib/data.ts) | The one place pages load data from |
 | [src/lib/watchlist.ts](src/lib/watchlist.ts) | Checks and cleans imported data |
 | [src/lib/deals.ts](src/lib/deals.ts) | Discount, alert and link rules, the same as the extension's |
@@ -92,7 +102,21 @@ To change the tables, add a new numbered file to [db/migrations/](db/migrations/
 1. Create an account at [backblaze.com](https://www.backblaze.com). **Choose the region carefully:** an account's buckets all stay in its region.
 2. Create a bucket and set it to **Private**.
 3. Create an application key limited to that bucket. Do not use the master key.
-4. Copy the key straight away, because it is shown only once. Save it in Railway's variables.
+4. Copy the key straight away, because it is shown only once. Save it in the local `.env`.
+5. In the Railway project, add a second service from the same repository, named `backup`:
+   - **Variables:** `DATABASE_URL_DIRECT` and the four `B2_` ones
+   - **Start command:** `npm run backup`
+   - **Cron schedule:** `0 8 * * *` (daily at 08:00 UTC)
+   - No public domain and no pre-deploy command
+
+Backups older than 30 days are deleted, but only after a new one has been saved and checked. Sessions and sign-in codes are not saved, so people sign in again after a restore.
+
+**To restore:**
+
+1. Create a new, empty database in Neon. The script refuses one that already has tables.
+2. Put its direct connection string in `.env` as `RESTORE_DATABASE_URL`.
+3. Run `npm run restore` to list the backups, then `npm run restore -- <name>`.
+4. Check the data, then point `DATABASE_URL` and `DATABASE_URL_DIRECT` at the new database.
 
 ## Environment variables
 
@@ -106,12 +130,13 @@ These names are provisional until the code exists.
 | `STORE_URL` | The store's address, such as `https://www.example.com`. Product links work only with it | Step 3 |
 | `DATABASE_URL` | Neon pooled connection string | Step 4 |
 | `DATABASE_URL_DIRECT` | Neon direct connection string | Step 4 |
-| `EMAIL_API_KEY` | Key from the e-mail service | Step 5 |
-| `EMAIL_FROM` | Address that sends the codes | Step 5 |
+| `ADMIN_CODE` | The admin's sign-in code: long and random, at least 16 characters | Step 5 |
+| `AUTH_SECRET` | A random value of at least 32 characters that protects codes and sessions | Step 5 |
 | `B2_ENDPOINT` | Such as `https://s3.<region>.backblazeb2.com` | Step 6 |
 | `B2_BUCKET` | Bucket name | Step 6 |
 | `B2_KEY_ID` | Application key ID | Step 6 |
 | `B2_APPLICATION_KEY` | Application key | Step 6 |
+| `RESTORE_DATABASE_URL` | An empty database to restore into. Local only | When restoring |
 
 **The code never names the store.** Keep its name, address, real products and house brands out of code, tests, sample data and commit messages.
 
@@ -131,6 +156,8 @@ The website uses [Next.js](https://nextjs.org) with TypeScript for both pages an
 | `npm run build` | Build for production, including the type check |
 | `npm start` | Run the production build |
 | `npm run migrate` | Create or update the database tables |
+| `npm run backup` | Save the database to Backblaze and delete backups older than 30 days |
+| `npm run restore` | List the backups, or restore one into an empty database |
 
 Set `SAMPLE_DATA=empty` to see the pages with no data.
 

@@ -1,29 +1,22 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PGlite } from '@electric-sql/pglite';
 import { applyMigrations, type Database } from '../db/migrations.mts';
+import { memoryDatabase } from './memory.ts';
 
-// Runs in memory, so it never touches the real database.
-const memory = new PGlite();
-const db: Database = {
-  async query(sql, values) {
-    if (values) return memory.query<Record<string, unknown>>(sql, values);
-    return { rows: ((await memory.exec(sql)).at(-1)?.rows ?? []) as Record<string, unknown>[] };
-  },
-};
+const db = memoryDatabase();
 const count = async (table: string) => (await db.query(`select count(*)::int as n from ${table}`)).rows[0]?.n;
 
 test('applies each migration once', async () => {
-  assert.deepEqual(await applyMigrations(db), ['001_accounts.sql']);
+  assert.deepEqual(await applyMigrations(db), ['001_accounts.sql', '002_access.sql']);
   assert.deepEqual(await applyMigrations(db), []);
 });
 
 test('undoes everything when a migration fails', async () => {
-  const fresh = new PGlite();
+  const fresh = memoryDatabase();
   const failing: Database = {
-    query: async (sql, values) => {
+    query(sql, values) {
       if (sql.startsWith('insert into migrations')) throw new Error('stop');
-      return values ? fresh.query(sql, values) : { rows: ((await fresh.exec(sql)).at(-1)?.rows ?? []) as Record<string, unknown>[] };
+      return fresh.query(sql, values);
     },
   };
   await assert.rejects(applyMigrations(failing), /stop/);

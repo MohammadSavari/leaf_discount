@@ -11,6 +11,7 @@
   --series: #257de0;
   --good: #006c10;
   --good-wash: #e7f5e9;
+  --bad: #b3261e;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -26,6 +27,7 @@
     --series: #338ced;
     --good: #53c556;
     --good-wash: #14291a;
+    --bad: #ff8a80;
   }
 }
 
@@ -49,13 +51,11 @@ a { color: var(--accent); }
 main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 main:focus { outline: none; }
 
-.site-header a {
-  display: inline-block;
-  padding: 0.75rem 0;
-  color: inherit;
-  font-weight: 700;
-  text-decoration: none;
-}
+.site-header, .site-header nav { display: flex; align-items: center; gap: 1rem; }
+.site-header { justify-content: space-between; }
+.site-header a, .site-header button { padding: 0.75rem 0; color: inherit; text-decoration: none; }
+.site-header > a { font-weight: 700; }
+.link { padding: 0.75rem 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
 footer { margin-top: 2rem; color: var(--muted); font-size: 0.875rem; }
 
 .skip { position: absolute; left: -999rem; }
@@ -92,6 +92,7 @@ main .notice { margin: 0; }
   text-decoration: none;
   cursor: pointer;
 }
+.button:disabled { opacity: 0.6; cursor: default; }
 .button.primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 
 .watches { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
@@ -112,9 +113,9 @@ main .notice { margin: 0; }
 .filters { display: block; justify-items: stretch; padding: 0 1rem; }
 .filters summary { padding: 0.625rem 0; font-weight: 600; cursor: pointer; }
 .filters form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; padding-bottom: 1rem; }
-.filters label { font-size: 0.875rem; }
+label { font-size: 0.875rem; }
 .filters .wide { grid-column: 1 / -1; }
-.filters input, .filters select {
+input, select {
   display: block;
   width: 100%;
   min-height: 2.75rem;
@@ -127,6 +128,15 @@ main .notice { margin: 0; }
   font: inherit;
   font-size: 1rem; /* smaller text makes iPhones zoom in */
 }
+
+.card.form, .form { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: stretch; gap: 0.75rem; width: 100%; }
+.filters .form { grid-template-columns: minmax(0, 1fr); }
+.problem { color: var(--bad); font-weight: 600; }
+.problem:empty { display: none; }
+.people { width: 100%; margin: 0; padding: 0; list-style: none; }
+.people li { padding: 0.75rem 0; border-top: 1px solid var(--line); }
+.people summary { padding: 0.5rem 0; cursor: pointer; }
+.people form { display: grid; justify-items: start; gap: 0.5rem; }
 
 .back { display: inline-block; padding: 0.5rem 0; }
 .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: stretch; }

@@ -12,9 +12,12 @@
     "test": "node --test \"tests/*.test.*\"",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "migrate": "node --env-file-if-exists=.env db/migrate.mts"
+    "migrate": "node --env-file-if-exists=.env db/migrate.mts",
+    "backup": "node --env-file-if-exists=.env db/backup.mts",
+    "restore": "node --env-file-if-exists=.env db/restore.mts"
   },
   "dependencies": {
+    "aws4fetch": "^1.0.20",
     "next": "^16.5.3",
     "pg": "^8.23.1",
     "react": "^19.3.1",
