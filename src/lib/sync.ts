@@ -53,6 +53,14 @@ export async function readData(db: Database, userId: string) {
   return row ?? { revision: 0, data: EMPTY, saved: null };
 }
 
+// Deletes pictures of items that are neither watched nor a deal any more.
+export async function prunePictures(db: Database, userId: string) {
+  await db.query(
+    `delete from pictures where user_id = $1
+       and product_id not in (select w ->> 'id' from user_data, jsonb_array_elements(data -> 'watches') w where user_id = $1)
+       and product_id not in (select product_id from deals where user_id = $1)`, [userId]);
+}
+
 // Must run in a transaction. Returns the new revision, or null if the data was based on an old one.
 export async function saveData(db: Database, userId: string, revision: number, data: SyncData): Promise<number | null> {
   const json = JSON.stringify(data);
@@ -64,7 +72,7 @@ export async function saveData(db: Database, userId: string, revision: number, d
       `update user_data set data = $2::text::jsonb, revision = revision + 1, updated_at = now()
        where user_id = $1 and revision = $3 returning revision::float8 as revision`, [userId, json, revision]);
   if (!rows[0]) return null;
-  await db.query('delete from pictures where user_id = $1 and product_id <> all($2::text[])', [userId, data.watches.map(w => w.id)]);
+  await prunePictures(db, userId);
   return Number(rows[0].revision);
 }
 
@@ -82,12 +90,15 @@ export async function setTarget(db: Database, userId: string, productId: string,
 
 export const isJpeg = (b: Uint8Array) => b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
 
-// Must run in a transaction. Returns false if the item is not watched, so nothing else can be stored.
+// Must run in a transaction. Returns false if the item is neither watched nor a deal, so nothing else can be stored.
 export async function savePicture(db: Database, userId: string, productId: string, image: Uint8Array): Promise<boolean> {
   // The lock keeps a save from removing the item, and its picture, at the same moment.
   const { rows } = await db.query('select data from user_data where user_id = $1 for update', [userId]);
   const data = rows[0]?.data as SyncData | undefined;
-  if (!data?.watches.some(w => w.id === productId)) return false;
+  if (!data?.watches.some(w => w.id === productId)) {
+    const deal = await db.query('select 1 from deals where user_id = $1 and product_id = $2 for update', [userId, productId]);
+    if (!deal.rows.length) return false;
+  }
   await db.query(
     `insert into pictures (user_id, product_id, image) values ($1, $2, $3)
      on conflict (user_id, product_id) do update set image = excluded.image, updated_at = now()`, [userId, productId, image]);

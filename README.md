@@ -6,7 +6,7 @@ A private, phone-first website where the owner and invited friends track prices 
 
 This is an unofficial project. It is not affiliated with or endorsed by the store.
 
-**Status:** the site is locked behind sign-in and ready to receive watchlists, prices and pictures. The extension cannot send them yet.
+**Status:** the site is locked behind sign-in and ready to receive watchlists, deals, prices and pictures from the extension.
 
 ## How it works
 
@@ -54,6 +54,8 @@ Nothing but the sign-in page is visible without signing in.
 | [src/lib/accounts.ts](src/lib/accounts.ts) | Rules for sign-in codes, sessions and who may enter |
 | [src/lib/data.ts](src/lib/data.ts) | The one place pages load data from |
 | [src/lib/sync.ts](src/lib/sync.ts) | Rules for connected extensions, synced data and pictures |
+| [src/lib/found-deals.ts](src/lib/found-deals.ts) | Rules for the deals the extension saw while browsing |
+| [src/lib/categories.ts](src/lib/categories.ts) | Reads categories from product links |
 | [src/lib/sync-data.ts](src/lib/sync-data.ts) | Checks everything the extension sends |
 | [src/lib/watchlist.ts](src/lib/watchlist.ts) | Checks and cleans imported data |
 | [src/lib/deals.ts](src/lib/deals.ts) | Discount, alert and link rules, the same as the extension's |
@@ -112,7 +114,7 @@ To change the tables, add a new numbered file to [db/migrations/](db/migrations/
    - **Cron schedule:** `0 8 * * *` (daily at 08:00 UTC)
    - No public domain and no pre-deploy command
 
-Backups older than 30 days are deleted, but only after a new one has been saved and checked. Sessions, codes and pictures are not saved. After a restore, people sign in and connect the extension again, and it sends the pictures again.
+Backups older than 30 days are deleted, but only after a new one has been saved and checked. Sessions, codes, deals and pictures are not saved. After a restore, people sign in and connect the extension again. It sends the pictures again, and the deals as they are seen again.
 
 **To restore:**
 
@@ -166,7 +168,7 @@ Set `SAMPLE_DATA=1` to show the made-up items instead of the signed-in person's 
 
 ## Privacy
 
-- Watchlists and clothing sizes are personal. Each person can reach only their own data.
+- Watchlists, clothing sizes and the deals someone came across are personal. Each person can reach only their own data.
 - People can export their data or delete their account.
 - The site has no third-party scripts or analytics.
 - The server's owner can technically read stored data. Friends must be told this.

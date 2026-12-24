@@ -35,12 +35,19 @@ export const isTime = (v: unknown): v is number => typeof v === 'number' && v > 
 const isText = (v: unknown, max: number) => typeof v === 'string' && v.length <= max;
 const isMissing = (v: unknown) => v === null || v === undefined;
 
-function problem(w: Record<string, unknown>, id: string, origin: string): string | null {
+// What a watched item and a deal have in common. Returns the name of the wrong field, or null.
+export function itemProblem(w: Record<string, unknown>, id: string, origin: string): string | null {
   if (!isText(w.name, MAX_TEXT)) return 'name';
   if (!isText(w.brand, MAX_TEXT)) return 'brand';
   if (typeof w.href !== 'string' || w.href.length > MAX_LINK) return 'href';
   if (deals.productId(deals.safeHref(w.href, origin)) !== id) return 'href';
   if (!isMissing(w.image) && !isText(w.image, MAX_LINK)) return 'image';
+  return null;
+}
+
+function problem(w: Record<string, unknown>, id: string, origin: string): string | null {
+  const field = itemProblem(w, id, origin);
+  if (field) return field;
   if (!isMissing(w.type) && !['regular', 'sale', 'special'].includes(w.type as string)) return 'type';
   for (const key of ['sale', 'addedSale', 'lowest']) if (!isPrice(w[key])) return key;
   for (const key of ['list', 'target']) if (!isMissing(w[key]) && !isPrice(w[key])) return key;
@@ -50,6 +57,9 @@ function problem(w: Record<string, unknown>, id: string, origin: string): string
   if (!h.every((x, i) => isRecord(x) && isTime(x.t) && isPrice(x.p) && (i === 0 || x.t > h[i - 1].t))) return 'history';
   return null;
 }
+
+// Postgres cannot store these characters in JSON.
+export const hasBadCharacter = (data: unknown) => /(?<!\\)(?:\\\\)*\\u(?:0000|d[89a-f])/.test(JSON.stringify(data));
 
 export function checkData(data: unknown, origin: string): SyncData {
   if (!isRecord(data) || data.version !== 1 || !Array.isArray(data.watches)
@@ -65,8 +75,7 @@ export function checkData(data: unknown, origin: string): SyncData {
     const field = problem(w, w.id, origin);
     if (field) throw new InvalidData(`Invalid ${field}`, w.id);
   }
-  // Postgres cannot store these characters in JSON.
-  if (/(?<!\\)(?:\\\\)*\\u(?:0000|d[89a-f])/.test(JSON.stringify(data))) {
+  if (hasBadCharacter(data)) {
     throw new InvalidData('The data contains an invalid character');
   }
   return data as unknown as SyncData;

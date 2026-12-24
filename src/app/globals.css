@@ -56,6 +56,18 @@ main:focus { outline: none; }
 .site-header a, .site-header button { padding: 0.75rem 0; color: inherit; text-decoration: none; }
 .site-header > a { font-weight: 700; }
 .link { padding: 0.75rem 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+
+.tabs { display: flex; gap: 1.5rem; border-bottom: 1px solid var(--line); }
+.tabs a { padding: 0.625rem 0; border-bottom: 3px solid transparent; color: inherit; text-decoration: none; }
+.tabs a[aria-current] { border-color: var(--accent); font-weight: 700; }
+.categories { display: grid; gap: 0.5rem; }
+.categories ol, .categories ul { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.categories ol a, .categories ol strong { display: inline-block; padding: 0.375rem 0; }
+.categories ol li + li::before { content: "/"; margin: 0 0.5rem; color: var(--muted); }
+.categories ul { gap: 0.5rem; }
+.chip { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; padding: 0.25rem 0.875rem; border: 1px solid var(--control); border-radius: 1.375rem; background: var(--surface); color: var(--ink); text-decoration: none; }
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem; }
+
 footer { margin-top: 2rem; color: var(--muted); font-size: 0.875rem; }
 
 .skip { position: absolute; left: -999rem; }
@@ -95,7 +107,7 @@ main .notice { margin: 0; }
 .button:disabled { opacity: 0.6; cursor: default; }
 .button.primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 
-.watches { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.watches { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
 .watch { position: relative; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 1rem; }
 .watch > div:last-child { display: grid; align-content: start; justify-items: start; gap: 0.375rem; }
 .picture { display: block; width: 100%; height: auto; aspect-ratio: 384 / 520; border-radius: 0.5rem; background: var(--line); object-fit: cover; }

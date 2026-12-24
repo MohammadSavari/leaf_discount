@@ -2,6 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import sample from '@/data/sample-data.json';
 import { db } from './db';
+import { listDeals, type FoundDeal } from './found-deals';
 import { requireUser } from './session';
 import { storeOrigin } from './store';
 import { listPictures, readData } from './sync';
@@ -15,6 +16,9 @@ export interface MyWatchlist extends Watchlist {
   pictures: Map<string, string>; // product id to picture address
 }
 
+const addresses = (pictures: Map<string, number>) =>
+  new Map([...pictures].map(([id, time]) => [id, `/pictures/${id}?v=${time}`]));
+
 // The only place pages get data from. It always loads the signed-in person's data.
 export const loadWatchlist = cache(async (): Promise<MyWatchlist> => {
   const user = await requireUser();
@@ -23,6 +27,18 @@ export const loadWatchlist = cache(async (): Promise<MyWatchlist> => {
   return {
     ...readExport({ version: 1, items: data.watches }, storeOrigin()),
     saved,
-    pictures: new Map([...pictures].map(([id, time]) => [id, `/pictures/${id}?v=${time}`])),
+    pictures: addresses(pictures),
   };
+});
+
+// The signed-in person's deals, found by the extension while they browsed.
+export const loadDeals = cache(async (): Promise<{ items: FoundDeal[]; pictures: Map<string, string> }> => {
+  const user = await requireUser();
+  if (showsSample()) {
+    const items = readExport(sample, storeOrigin()).items
+      .flatMap(w => (w.list !== null && w.type ? [{ ...w, list: w.list, type: w.type }] : []));
+    return { items, pictures: new Map() };
+  }
+  const [items, pictures] = await Promise.all([listDeals(db(), user.id), listPictures(db(), user.id)]);
+  return { items, pictures: addresses(pictures) };
 });

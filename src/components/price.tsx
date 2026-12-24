@@ -3,7 +3,9 @@ import { formatAgo, formatDateTime } from '@/lib/format';
 import { text } from '@/lib/text';
 import type { Watch } from '@/lib/watchlist';
 
-export function Price({ watch: w, large = false }: { watch: Watch; large?: boolean }) {
+type Priced = Pick<Watch, 'sale' | 'list' | 'discount' | 'type'>;
+
+export function Price({ watch: w, large = false }: { watch: Priced; large?: boolean }) {
   return (
     <p className={large ? 'price large' : 'price'}>
       <span className="visually-hidden">{text.now} </span>

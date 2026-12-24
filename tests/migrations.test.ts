@@ -7,7 +7,7 @@ const db = memoryDatabase();
 const count = async (table: string) => (await db.query(`select count(*)::int as n from ${table}`)).rows[0]?.n;
 
 test('applies each migration once', async () => {
-  assert.deepEqual(await applyMigrations(db), ['001_accounts.sql', '002_access.sql', '003_sync.sql']);
+  assert.deepEqual(await applyMigrations(db), ['001_accounts.sql', '002_access.sql', '003_sync.sql', '004_deals.sql']);
   assert.deepEqual(await applyMigrations(db), []);
 });
 

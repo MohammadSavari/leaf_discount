@@ -4,8 +4,8 @@ import { applyMigrations, type Database } from './migrations.mts';
 // Tables in the order they are restored: a table comes after those it refers to.
 export const SAVED = ['settings', 'invites', 'users', 'user_data', 'issues'];
 // Left out on purpose. After a restore, people sign in and connect again, the extension
-// sends the pictures again, and the restore itself fills the migrations table.
-export const LEFT_OUT = ['codes', 'sessions', 'connect_codes', 'pictures', 'migrations'];
+// sends the pictures and deals again, and the restore itself fills the migrations table.
+export const LEFT_OUT = ['codes', 'sessions', 'connect_codes', 'pictures', 'deals', 'migrations'];
 
 // A compressed file with one line per table: its name, a tab, and its rows as JSON.
 // The rows stay text from start to finish, so no value is changed along the way.
