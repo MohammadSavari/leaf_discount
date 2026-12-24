@@ -28,7 +28,7 @@ export default async function DealPage({ params }: PageProps<'/deals/[id]'>) {
         {picture && <Picture src={picture} />}
         {d.brand && <p className="brand">{d.brand}</p>}
         <h1>{d.name}</h1>
-        <Price watch={d} large />
+        <Price watch={d.ended ? { ...d, type: null } : d} large />
         {d.ended && <p className="notice">{text.ended}</p>}
         <LatestChange item={d} />
         <LastSeen at={d.seenAt} />

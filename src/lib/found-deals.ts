@@ -86,6 +86,11 @@ const longer = (price: string) => `(case when jsonb_array_length(deals.history) 
 const point = (time: string, price: string) =>
   `jsonb_build_array(jsonb_build_object('t', floor(extract(epoch from ${time}) * 1000)::bigint, 'p', ${price}))`;
 
+// The store can show one item at different prices in different places, so a higher price
+// may never have been a rise. If the earlier price is back within 3 days, it is taken out.
+const falseRise = `(excluded.sale < deals.sale and (deals.history -> -2 ->> 'p')::float8 = excluded.sale
+  and excluded.seen_at - to_timestamp((deals.history -> -1 ->> 't')::float8 / 1000) < interval '3 days')`;
+
 // Must run in a transaction. An older sighting never replaces a newer one, so it does
 // not matter which of two computers sends first.
 export async function saveDeals(db: Database, userId: string, news: DealNews) {
@@ -98,7 +103,7 @@ export async function saveDeals(db: Database, userId: string, news: DealNews) {
      on conflict (user_id, product_id) do update set
        name = excluded.name, brand = excluded.brand, href = excluded.href, type = excluded.type,
        image = case when excluded.image = '' then deals.image else excluded.image end,
-       history = case when deals.sale = excluded.sale then deals.history else ${longer('excluded.history')} end,
+       history = case when deals.sale = excluded.sale then deals.history when ${falseRise} then deals.history - (-1) else ${longer('excluded.history')} end,
        list = excluded.list, sale = excluded.sale, seen_at = excluded.seen_at, ended = false
      where excluded.seen_at >= deals.seen_at`, [userId, JSON.stringify(news.deals)]);
   await db.query(

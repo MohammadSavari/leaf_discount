@@ -128,6 +128,21 @@ test('keeps the price history of a deal, also after it ended and returned', asyn
   assert.deepEqual(await listChangedDeals(db, b), []);
 });
 
+test('takes out a rise when the earlier price is back within 3 days', async () => {
+  const at = (days: number) => NOW - days * DAY;
+  const prices = async () => (await findDeal(db, a, '1-1'))!.history.map(h => h.p);
+  await save(a, { deals: [deal('1-1', { seenAt: at(9) })] });
+  await save(a, { ended: [{ id: '1-1', seenAt: at(8), sale: 100 }] });
+  await save(a, { deals: [deal('1-1', { seenAt: at(7) })] });
+  assert.deepEqual(await prices(), [60]);
+  assert.deepEqual([(await findDeal(db, a, '1-1'))!.ended, await listChangedDeals(db, a)], [false, []]);
+  await save(a, { ended: [{ id: '1-1', seenAt: at(6), sale: 100 }] });
+  await save(a, { deals: [deal('1-1', { seenAt: at(2) })] });
+  assert.deepEqual(await prices(), [60, 100, 60]);
+  await save(a, { deals: [deal('1-1', { sale: 50, seenAt: at(1) })] }); // drops always stay
+  assert.deepEqual(await prices(), [60, 100, 60, 50]);
+});
+
 test('an ended deal without a price keeps its last one', async () => {
   await save(a, { deals: [deal('1-1')] });
   await save(a, { ended: [{ id: '1-1', seenAt: NOW }] });
