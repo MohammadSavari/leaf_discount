@@ -6,7 +6,7 @@ A private, phone-first website where the owner and invited friends track prices 
 
 This is an unofficial project. It is not affiliated with or endorsed by the store.
 
-**Status:** planning. There is no website code yet, only the specification, sample data and shared deal rules in [docs/](docs/).
+**Status:** the watchlist and item pages work locally with sample data. There is no database, sign-in or sync yet.
 
 ## How it works
 
@@ -38,13 +38,16 @@ Plans and limits were checked in December 2026. Check them again before relying 
 
 | File | Contents |
 |---|---|
-| [docs/HANDOFF.md](docs/HANDOFF.md) | Specification: data format, rules, security, decisions. Read this first |
-| [AGENTS.md](AGENTS.md) | Rules for AI coding agents |
-| [docs/sample-data.json](docs/sample-data.json) | Test data for building the pages |
-| [docs/deals.js](docs/deals.js) | Discount, alert and history rules shared with the extension |
-| [docs/deals.test.js](docs/deals.test.js) | Tests for those rules |
-| [docs/store.js](docs/store.js) | The extension's storage code, for reference only |
-| [docs/email_send_guidence.md](docs/email_send_guidence.md) | Notes on sending sign-in codes |
+| `docs/HANDOFF.md` (not on GitHub) | Specification: data format, rules, security, decisions. Read this first |
+| `AGENTS.md` (not on GitHub) | Rules for AI coding agents |
+| [src/data/sample-data.json](src/data/sample-data.json) | Test data the pages show for now |
+| [src/lib/data.ts](src/lib/data.ts) | The one place pages load data from |
+| [src/lib/watchlist.ts](src/lib/watchlist.ts) | Checks and cleans imported data |
+| [src/lib/deals.ts](src/lib/deals.ts) | Discount, alert and link rules, the same as the extension's |
+| [src/lib/store.ts](src/lib/store.ts) | Reads which store is tracked from the environment variables |
+| [tests/deals.test.ts](tests/deals.test.ts) | Tests for the deal rules |
+| `docs/store.js` (not on GitHub) | The extension's storage code, for reference only |
+| `docs/email_send_guidence.md` (not on GitHub) | Notes on sending sign-in codes |
 
 ## Roadmap
 
@@ -59,7 +62,7 @@ Finish and check each step before starting the next.
 - [ ] **7. Sync:** settings screen, then sync with the extension
 - [ ] **8. Friends:** invite one, fix what comes up, then invite the others
 
-Personalization comes later. See [the build order](docs/HANDOFF.md#10-build-order).
+Personalization comes later. See the build order in `docs/HANDOFF.md`.
 
 ## Service setup
 
@@ -96,6 +99,8 @@ These names are provisional until the code exists.
 
 | Variable | Value | Needed from |
 |---|---|---|
+| `STORE_NAME` | The store's name, shown in the "unofficial project" line. Optional | Step 3 |
+| `STORE_URL` | The store's address, such as `https://www.example.com`. Product links work only with it | Step 3 |
 | `DATABASE_URL` | Neon pooled connection string | Step 4 |
 | `DATABASE_URL_DIRECT` | Neon direct connection string | Step 4 |
 | `EMAIL_API_KEY` | Key from the e-mail service | Step 5 |
@@ -105,11 +110,25 @@ These names are provisional until the code exists.
 | `B2_KEY_ID` | Application key ID | Step 6 |
 | `B2_APPLICATION_KEY` | Application key | Step 6 |
 
+**The code never names the store.** Keep its name, address, real products and house brands out of code, tests, sample data and commit messages.
+
 If a secret is ever committed or shared, replace it at the service. Deleting the file is not enough.
 
 ## Development
 
-Run, test and lint commands will be added here once the framework is chosen.
+The website uses [Next.js](https://nextjs.org) with TypeScript for both pages and API.
+
+| Command | Does |
+|---|---|
+| `npm install` | Install dependencies (Node 22.18 or newer) |
+| `npm run dev` | Run locally at http://localhost:3000 |
+| `npm test` | Run the tests |
+| `npm run lint` | Check code style |
+| `npm run typecheck` | Check types |
+| `npm run build` | Build for production, including the type check |
+| `npm start` | Run the production build |
+
+Set `SAMPLE_DATA=empty` to see the pages with no data.
 
 ## Privacy
 

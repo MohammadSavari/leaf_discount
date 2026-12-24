@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "exportedAt": 1798038000000,
+  "note": "Everything here is made up for testing, so the product links lead nowhere.",
+  "items": [
+    {
+      "id": "1001-200001",
+      "name": "Relaxed corduroy trousers with five pockets",
+      "brand": "Brand A",
+      "href": "/en/relaxed-corduroy-trousers--1001-200001",
+      "type": "special",
+      "list": 89,
+      "sale": 69.95,
+      "addedSale": 89,
+      "lowest": 62.95,
+      "target": 65,
+      "addedAt": 1791126000000,
+      "seenAt": 1798038000000,
+      "history": [
+        {
+          "t": 1791126000000,
+          "p": 89
+        },
+        {
+          "t": 1795791600000,
+          "p": 62.95
+        },
+        {
+          "t": 1796137200000,
+          "p": 89
+        },
+        {
+          "t": 1798038000000,
+          "p": 69.95
+        }
+      ]
+    },
+    {
+      "id": "1002-200002",
+      "name": "Wool-blend tailored trousers in a slim cut",
+      "brand": "Brand A",
+      "href": "/en/wool-blend-trousers--1002-200002",
+      "type": "sale",
+      "list": 195,
+      "sale": 99.95,
+      "addedSale": 195,
+      "lowest": 99.95,
+      "target": 100,
+      "addedAt": 1794322800000,
+      "seenAt": 1798038000000,
+      "history": [
+        {
+          "t": 1794322800000,
+          "p": 195
+        },
+        {
+          "t": 1797087600000,
+          "p": 129.95
+        },
+        {
+          "t": 1798038000000,
+          "p": 99.95
+        }
+      ]
+    },
+    {
+      "id": "1003-200003",
+      "name": "Plain cotton T-shirt",
+      "brand": "Brand B",
+      "href": "/en/plain-cotton-t-shirt--1003-200003",
+      "type": "regular",
+      "list": null,
+      "sale": 139,
+      "addedSale": 139,
+      "lowest": 139,
+      "target": null,
+      "addedAt": 1797778800000,
+      "seenAt": 1798038000000,
+      "history": [
+        {
+          "t": 1797778800000,
+          "p": 139
+        }
+      ]
+    }
+  ]
+}
